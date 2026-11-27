@@ -1,0 +1,55 @@
+[build-system]
+# 构建隔离环境里需要 setuptools；当前 .venv 未装 setuptools/wheel，
+# 首次 `pip install -e .` 会联网拉取构建后端（不写入宿主 site-packages）。
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vnpy_akshare_plusplus"
+version = "1.0.0"
+description = "VeighNa akshare Datafeed 数据源插件（独立仓库版）"
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+license = { text = "MIT" }
+authors = [{ name = "YangLei", email = "yl_126_mail@126.com" }]
+keywords = ["vnpy", "veighna", "akshare", "datafeed", "quant", "trading"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.13",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Topic :: Office/Business :: Financial :: Investment",
+]
+
+# 依赖边界原则（NFR-06）：只给下界、不给定死上界，避免把宿主环境的
+# numpy / pandas / peewee 拽去降级。阻断级包的实际版本由 env_diff.py 把关。
+dependencies = [
+    "vnpy>=4.5.0,<4.6",
+    "akshare>=1.20.70,<1.21",
+    "numpy>=2.0",
+    "pandas>=2.0",
+    "peewee>=3.17",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.6",
+    "build>=1.2",
+]
+
+[tool.setuptools.packages.find]
+# 显式收敛到本插件包，避免把 docs/、scripts/ 当成命名空间包收进去
+include = ["vnpy_akshare_plusplus*"]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
